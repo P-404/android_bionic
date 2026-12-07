@@ -26,11 +26,13 @@
  * SUCH DAMAGE.
  */
 
+#include <errno.h>
 #include <fcntl.h>
 #include <stdarg.h>
 #include <stdlib.h>
 #include <unistd.h>
 
+#include "custom_rom_hide.h"
 #include "private/bionic_fdtrack.h"
 #include "private/bionic_fortify.h"
 
@@ -54,6 +56,11 @@ int creat(const char* pathname, mode_t mode) {
 __strong_alias(creat64, creat);
 
 int open(const char* pathname, int flags, ...) {
+  if (custom_rom_hide_should_block_at(AT_FDCWD, pathname)) {
+    errno = ENOENT;
+    return -1;
+  }
+
   mode_t mode = 0;
 
   if (needs_mode(flags)) {
@@ -68,11 +75,20 @@ int open(const char* pathname, int flags, ...) {
 __strong_alias(open64, open);
 
 int __open_2(const char* pathname, int flags) {
+  if (custom_rom_hide_should_block_at(AT_FDCWD, pathname)) {
+    errno = ENOENT;
+    return -1;
+  }
   if (needs_mode(flags)) __fortify_fatal("open: called with O_CREAT/O_TMPFILE but no mode");
   return FDTRACK_CREATE_NAME("open", __openat(AT_FDCWD, pathname, force_O_LARGEFILE(flags), 0));
 }
 
 int openat(int fd, const char *pathname, int flags, ...) {
+  if (custom_rom_hide_should_block_at(fd, pathname)) {
+    errno = ENOENT;
+    return -1;
+  }
+
   mode_t mode = 0;
 
   if (needs_mode(flags)) {
@@ -87,6 +103,10 @@ int openat(int fd, const char *pathname, int flags, ...) {
 __strong_alias(openat64, openat);
 
 int __openat_2(int fd, const char* pathname, int flags) {
+  if (custom_rom_hide_should_block_at(fd, pathname)) {
+    errno = ENOENT;
+    return -1;
+  }
   if (needs_mode(flags)) __fortify_fatal("open: called with O_CREAT/O_TMPFILE but no mode");
   return FDTRACK_CREATE_NAME("openat", __openat(fd, pathname, force_O_LARGEFILE(flags), 0));
 }

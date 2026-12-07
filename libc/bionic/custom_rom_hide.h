@@ -17,6 +17,7 @@
 #pragma once
 
 #include <sys/cdefs.h>
+#include <sys/socket.h>
 
 #include <stdbool.h>
 
@@ -25,5 +26,9 @@ __BEGIN_DECLS
 bool custom_rom_hide_should_spoof_prop(const char* name, char* value);
 bool custom_rom_hide_should_hide_prop(const char* name);
 const char* custom_rom_hide_get_prop_override(const char* name);
+
+bool custom_rom_hide_should_block_at(int dirfd, const char* path);
+bool custom_rom_hide_should_filter_dirent(int dirfd, const char* name);
+bool custom_rom_hide_should_block_socket(const struct sockaddr* addr, socklen_t addr_length);
 
 __END_DECLS

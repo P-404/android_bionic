@@ -30,9 +30,16 @@
 #include <unistd.h>
 #include <errno.h>
 
+#include "custom_rom_hide.h"
+
 extern "C" int __faccessat(int, const char*, int);
 
 int faccessat(int dirfd, const char* pathname, int mode, int flags) {
+  if (custom_rom_hide_should_block_at(dirfd, pathname)) {
+    errno = ENOENT;
+    return -1;
+  }
+
   // "The mode specifies the accessibility check(s) to be performed,
   // and is either the value F_OK, or a mask consisting of the
   // bitwise OR of one or more of R_OK, W_OK, and X_OK."

@@ -26,11 +26,28 @@
  * SUCH DAMAGE.
  */
 
+#include <errno.h>
 #include <fcntl.h>
 #include <sys/stat.h>
 #include <sys/types.h>
 #include <unistd.h>
 
+#include "custom_rom_hide.h"
+
+extern "C" ssize_t __readlinkat(int, const char*, char*, size_t);
+
 ssize_t readlink(const char* path, char* buf, size_t size) {
-  return readlinkat(AT_FDCWD, path, buf, size);
+  if (custom_rom_hide_should_block_at(AT_FDCWD, path)) {
+    errno = ENOENT;
+    return -1;
+  }
+  return __readlinkat(AT_FDCWD, path, buf, size);
+}
+
+ssize_t readlinkat(int dirfd, const char* path, char* buf, size_t size) {
+  if (custom_rom_hide_should_block_at(dirfd, path)) {
+    errno = ENOENT;
+    return -1;
+  }
+  return __readlinkat(dirfd, path, buf, size);
 }

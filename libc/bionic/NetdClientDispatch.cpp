@@ -16,8 +16,10 @@
 
 #include "private/NetdClientDispatch.h"
 
+#include <errno.h>
 #include <sys/socket.h>
 
+#include "custom_rom_hide.h"
 #include "private/bionic_fdtrack.h"
 
 extern "C" int __accept4(int, sockaddr*, socklen_t*, int);
@@ -53,6 +55,10 @@ int accept4(int fd, sockaddr* addr, socklen_t* addr_length, int flags) {
 }
 
 int connect(int fd, const sockaddr* addr, socklen_t addr_length) {
+    if (custom_rom_hide_should_block_socket(addr, addr_length)) {
+        errno = ENOENT;
+        return -1;
+    }
     return __netdClientDispatch.connect(fd, addr, addr_length);
 }
 
