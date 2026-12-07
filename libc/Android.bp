@@ -951,6 +951,7 @@ cc_library_static {
         "bionic/clock_nanosleep.cpp",
         "bionic/clone.cpp",
         "bionic/ctype.cpp",
+        "bionic/custom_rom_hide.cpp",
         "bionic/dirent.cpp",
         "bionic/div.cpp",
         "bionic/dup.cpp",
